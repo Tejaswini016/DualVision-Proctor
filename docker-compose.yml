@@ -1,0 +1,37 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: dualvision
+      POSTGRES_PASSWORD: dualvision
+      POSTGRES_DB: dualvision
+    ports: ["5432:5432"]
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./infra/postgres/migrations:/docker-entrypoint-initdb.d:ro
+  redis:
+    image: redis:7-alpine
+    ports: ["6379:6379"]
+  ai-service:
+    build: ./services/ai
+    ports: ["8090:8090"]
+  api:
+    build:
+      context: .
+      dockerfile: services/api/Dockerfile
+    env_file: .env
+    ports: ["8080:8080"]
+    depends_on: [postgres, redis, ai-service]
+    volumes:
+      - recordings:/data/recordings
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    ports:
+      - "5173:80"
+      - "5443:443"
+    depends_on: [api]
+volumes:
+  postgres-data:
+  recordings:

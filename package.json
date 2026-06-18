@@ -1,0 +1,21 @@
+{
+  "name": "dualvision-proctor",
+  "private": true,
+  "version": "1.0.0",
+  "description": "DualVision Proctor dual-camera AI online exam proctoring platform.",
+  "workspaces": [
+    "apps/web",
+    "services/api",
+    "packages/shared"
+  ],
+  "scripts": {
+    "dev": "concurrently \"npm run dev -w services/api\" \"npm run dev -w apps/web\"",
+    "build": "npm run build -w packages/shared && npm run build -w services/api && npm run build -w apps/web",
+    "lint": "npm run lint -w services/api && npm run lint -w apps/web",
+    "test": "npm run test -w services/api"
+  },
+  "devDependencies": {
+    "concurrently": "^9.0.1",
+    "typescript": "^5.6.3"
+  }
+}
